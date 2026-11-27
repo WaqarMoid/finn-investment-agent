@@ -20,7 +20,7 @@ CATEGORY_KEYWORDS = {
     "m_and_a": ["acquisition", "amalgamation", "merger", "scheme of arrangement", "takeover"],
     "fund_raise": ["preferential issue", "qip", "qualified institutional placement", "rights issue", "debentures"],
     "press_release": ["press release", "media release"],
-    "credit_rating": ["credit rating", "rating reaffirmation", "rating downgrade", "rating upgrade", "crisil", "icra", "care"],
+    "credit_rating": ["credit rating", "rating reaffirmation", "rating downgrade", "rating upgrade", "crisil", "icra", "care ratings", "care edge"],
     "bonus_split": ["bonus issue", "stock split", "sub-division of shares"],
     "litigation": ["litigation", "order received from tax", "gst notice", "penalty imposed", "dispute"],
     "insider_trading": ["insider trading", "pit regulations", "sast regulations", "trading window"],
@@ -170,7 +170,10 @@ class AnnouncementIngestionService:
             
             # Simple priority tier rule: results & m_and_a are needs_attention
             tier = "needs_attention" if classification["category"] in ["results", "m_and_a", "litigation"] else \
-                   "worth_a_look" if classification["category"] in ["dividend", "management_change", "capex", "credit_rating"] else "routine"
+                   "worth_a_look" if classification["category"] in ["dividend", "management_change", "capex", "credit_rating", "bonus_split", "pledging", "fund_raise"] else "routine"
+            # A board-meeting intimation only fixes a date; no numbers are disclosed yet.
+            if classification["category"] == "results" and classification["stage"] == "notice":
+                tier = "routine"
             score = 65.0 if tier == "needs_attention" else 35.0 if tier == "worth_a_look" else 10.0
 
             self.conn.execute("""

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 import { apiUrl } from "../../api/baseUrl";
+import HoldingsPanel from "../../components/HoldingsPanel";
 
 interface WatchlistCompany {
   company_id: string;
@@ -142,6 +143,8 @@ export default function WatchlistScreen() {
           Follow company filings and set alerts for unusual price and volume moves.
         </p>
       </header>
+
+      <HoldingsPanel />
 
       {/* Rules Configuration Panel */}
       <section className="panel">

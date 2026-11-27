@@ -151,6 +151,10 @@ export default function ResearchScreen() {
         );
       }
       const next: Report = await response.json();
+      // The "8 modules" view is template text, not read from filings. FINN's
+      // promise is "every line has a source", so it stays hidden until each
+      // module is backed by page-level evidence.
+      delete next.modules;
       if (!controller.signal.aborted) {
         setReport(next);
         setQuery(next.company.symbol);

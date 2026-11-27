@@ -3,8 +3,12 @@ import BriefingScreen from "./features/briefing/BriefingScreen";
 import ResearchScreen from "./features/research/ResearchScreen";
 import WatchlistScreen from "./features/watchlist/WatchlistScreen";
 import { apiUrl } from "./api/baseUrl";
+import Onboarding from "./features/onboarding/Onboarding";
+import PlansSheet from "./components/PlansSheet";
+import { isOnboarded } from "./product/holdings";
 import "./styles/tokens.css";
 import "./styles/layout.css";
+import "./styles/product.css";
 
 type TabDestination = "briefing" | "research" | "watchlist";
 type Theme = "light" | "dark";
@@ -21,6 +25,15 @@ export default function App() {
     return hash === "research" || hash === "watchlist" ? hash : "briefing";
   });
   const [apiReady, setApiReady] = useState<boolean | null>(null);
+  const [onboarding, setOnboarding] = useState(() => !isOnboarded() && !new URLSearchParams(window.location.search).has("skip"));
+  const [showPlans, setShowPlans] = useState(false);
+  const [briefingKey, setBriefingKey] = useState(0);
+
+  useEffect(() => {
+    const again = () => setOnboarding(true);
+    window.addEventListener("finn-restart-onboarding", again);
+    return () => window.removeEventListener("finn-restart-onboarding", again);
+  }, []);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem("finn-theme") as Theme | null;
     return saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -71,6 +84,7 @@ export default function App() {
             <span className="status-dot" />
             {apiReady === null ? "Connecting" : apiReady ? "Live" : "Offline"}
           </div>
+          <button className="plan-pill" onClick={() => setShowPlans(true)}>Free · Go Pro</button>
           <button className="icon-button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Use ${theme === "dark" ? "light" : "dark"} theme`} title="Change theme">
             {theme === "dark" ? (
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -80,11 +94,13 @@ export default function App() {
           </button>
         </header>
         <main className="main-content">
-          {currentTab === "briefing" && <BriefingScreen />}
+          {currentTab === "briefing" && <BriefingScreen key={briefingKey} />}
           {currentTab === "research" && <ResearchScreen />}
           {currentTab === "watchlist" && <WatchlistScreen />}
         </main>
       </div>
+      {onboarding && <Onboarding onDone={() => { setOnboarding(false); setBriefingKey(k => k + 1); switchTab("briefing"); }} />}
+      {showPlans && <PlansSheet onClose={() => setShowPlans(false)} />}
     </div>
   );
 }
